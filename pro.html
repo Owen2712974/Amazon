@@ -276,10 +276,21 @@ async function loadDashboard() {
   currentProfile = profile;
 
   if (
-    profile.role === "admin" &&
-    profile.status === "approved"
-  ) {
-    showPanel("admin-card");
+  profile.role === "admin" &&
+  profile.status === "approved"
+) {
+  showPanel("admin-card");
+
+  // Afficher aussi les commandes pour l'administrateur
+  $("orders-card").classList.remove("hidden");
+
+  $("orders-description").textContent =
+    "Toutes les commandes clients. Tu peux également modifier leurs statuts.";
+
+  await loadRequests();
+  await loadOrders();
+  return;
+}
     $("orders-description").textContent =
       "Toutes les commandes clients. Tu peux également modifier leurs statuts.";
     await loadRequests();
