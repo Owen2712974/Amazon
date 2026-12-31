@@ -536,8 +536,11 @@ async function loadOrders() {
       total, itemsTitle, items, notes, status
     );
 
-    if (currentProfile.role === "admin") {
-      const select = document.createElement("select");
+    if (
+  currentProfile.role === "admin" ||
+  currentProfile.role === "employee"
+) {
+     const select = document.createElement("select");
 
       const statuses = [
         ["pending", "En attente"],
