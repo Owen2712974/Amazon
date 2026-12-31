@@ -1,549 +1,531 @@
+
 <!DOCTYPE html>
-
 <html lang="fr">
-
 <head>
-
-  <meta charset="UTF-8">
-
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Amazon Greenville | Espace professionnel</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-
-    * { box-sizing: border-box; }
-
-    body {
-
-      margin: 0;
-
-      font-family: Arial, sans-serif;
-
-      background: #f2f5fa;
-
-      color: #17243b;
-
-    }
-
-    header {
-
-      background: #102b50;
-
-      color: white;
-
-      padding: 22px;
-
-      text-align: center;
-
-    }
-
-    header h1 { margin: 0 0 7px; }
-
-    main {
-
-      width: min(680px, 92%);
-
-      margin: 35px auto;
-
-    }
-
-    .card {
-
-      background: white;
-
-      padding: 25px;
-
-      margin-bottom: 20px;
-
-      border-radius: 14px;
-
-      box-shadow: 0 4px 18px #102b5012;
-
-    }
-
-    h2 { margin-top: 0; }
-
-    input {
-
-      display: block;
-
-      width: 100%;
-
-      padding: 13px;
-
-      margin: 10px 0 16px;
-
-      border: 1px solid #ccd5e2;
-
-      border-radius: 8px;
-
-      font-size: 16px;
-
-    }
-
-    button {
-
-      border: 0;
-
-      border-radius: 8px;
-
-      padding: 12px 17px;
-
-      margin: 5px 5px 5px 0;
-
-      font-size: 15px;
-
-      cursor: pointer;
-
-      background: #1768b2;
-
-      color: white;
-
-    }
-
-    button.secondary { background: #536579; }
-
-    button.danger { background: #b83232; }
-
-    button:disabled { opacity: .5; cursor: wait; }
-
-    .muted { color: #65748a; }
-
-    .status {
-
-      padding: 13px;
-
-      border-radius: 8px;
-
-      background: #edf3fa;
-
-      margin-top: 15px;
-
-      overflow-wrap: anywhere;
-
-    }
-
-    .request {
-
-      border: 1px solid #dce3ed;
-
-      border-radius: 10px;
-
-      padding: 15px;
-
-      margin: 12px 0;
-
-    }
-
-    .hidden { display: none; }
-
-    footer { text-align: center; color: #738096; padding: 25px; }
-
-  </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon Greenville | Espace professionnel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f5fa;
+  color: #17243b;
+}
+header {
+  background: #102b50;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+header h1 { margin: 0 0 7px; }
+main { width: min(850px, 92%); margin: 35px auto; }
+.card {
+  background: white;
+  padding: 25px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #102b5012;
+}
+h2 { margin-top: 0; }
+input, select {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0 16px;
+  border: 1px solid #ccd5e2;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 17px;
+  margin: 5px 5px 5px 0;
+  font-size: 15px;
+  cursor: pointer;
+  background: #1768b2;
+  color: white;
+}
+button.secondary { background: #536579; }
+button.danger { background: #b83232; }
+button:disabled { opacity: .5; cursor: wait; }
+.muted { color: #65748a; }
+.status {
+  padding: 13px;
+  border-radius: 8px;
+  background: #edf3fa;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+.request, .order {
+  border: 1px solid #dce3ed;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.order h3 { margin-top: 0; }
+.order-items {
+  background: #f5f7fa;
+  padding: 12px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.hidden { display: none; }
+footer { text-align: center; color: #738096; padding: 25px; }
+</style>
 </head>
 
 <body>
-
 <header>
-
   <h1>Amazon Greenville</h1>
-
   <div>Espace professionnel</div>
-
 </header>
 
 <main>
 
-  <section class="card" id="auth-card">
+<section class="card" id="auth-card">
+  <h2>Connexion professionnelle</h2>
+  <p class="muted">Connecte-toi ou demande la création de ton compte employé.</p>
 
-    <h2>Connexion professionnelle</h2>
+  <form id="signup-form">
+    <h3>Demander un compte</h3>
+    <input id="name" type="text" placeholder="Nom complet" required>
+    <input id="signup-email" type="email" placeholder="Adresse e-mail" required>
+    <input id="signup-password" type="password" placeholder="Mot de passe (8 caractères minimum)" minlength="8" required>
+    <button type="submit">Envoyer ma demande</button>
+  </form>
 
-    <p class="muted">Connecte-toi ou demande la création de ton compte employé.</p>
+  <hr style="border:0;border-top:1px solid #e1e6ee;margin:25px 0">
 
-    <form id="signup-form">
+  <form id="login-form">
+    <h3>J'ai déjà un compte</h3>
+    <input id="login-email" type="email" placeholder="Adresse e-mail" required>
+    <input id="login-password" type="password" placeholder="Mot de passe" required>
+    <button type="submit">Se connecter</button>
+  </form>
 
-      <h3>Demander un compte</h3>
+  <div class="status" id="message" aria-live="polite">
+    Bienvenue sur l'espace professionnel.
+  </div>
+</section>
 
-      <input id="name" type="text" placeholder="Nom complet" required>
+<section class="card hidden" id="employee-card">
+  <h2>Mon espace employé</h2>
+  <p id="employee-email"></p>
+  <div class="status" id="employee-status"></div>
+  <button class="secondary logout">Se déconnecter</button>
+</section>
 
-      <input id="signup-email" type="email" placeholder="Adresse e-mail" required>
+<section class="card hidden" id="admin-card">
+  <h2>Administration</h2>
+  <p class="muted">Demandes de création de comptes employés.</p>
+  <div id="requests-list">Chargement des demandes...</div>
+  <button class="secondary" id="refresh-requests">Actualiser les demandes</button>
+  <button class="secondary logout">Se déconnecter</button>
+</section>
 
-      <input id="signup-password" type="password" placeholder="Mot de passe (8 caractères minimum)" minlength="8" required>
-
-      <button type="submit">Envoyer ma demande</button>
-
-    </form>
-
-    <hr style="border:0;border-top:1px solid #e1e6ee;margin:25px 0">
-
-    <form id="login-form">
-
-      <h3>J'ai déjà un compte</h3>
-
-      <input id="login-email" type="email" placeholder="Adresse e-mail" required>
-
-      <input id="login-password" type="password" placeholder="Mot de passe" required>
-
-      <button type="submit">Se connecter</button>
-
-    </form>
-
-    <div class="status" id="message" aria-live="polite">
-
-      Bienvenue sur l'espace professionnel.
-
-    </div>
-
-  </section>
-
-  <section class="card hidden" id="employee-card">
-
-    <h2>Mon espace employé</h2>
-
-    <p id="employee-email"></p>
-
-    <div class="status" id="employee-status"></div>
-
-    <button class="secondary logout">Se déconnecter</button>
-
-  </section>
-
-  <section class="card hidden" id="admin-card">
-
-    <h2>Administration</h2>
-
-    <p class="muted">Demandes de création de comptes employés.</p>
-
-    <div id="requests-list">Chargement des demandes...</div>
-
-    <button class="secondary" id="refresh">Actualiser</button>
-
-    <button class="secondary logout">Se déconnecter</button>
-
-  </section>
+<section class="card hidden" id="orders-card">
+  <h2>📦 Commandes clients</h2>
+  <p class="muted" id="orders-description">
+    Consulte toutes les commandes reçues par Amazon Greenville.
+  </p>
+  <div id="orders-list">Chargement des commandes...</div>
+  <button class="secondary" id="refresh-orders">Actualiser les commandes</button>
+</section>
 
 </main>
 
 <footer>Amazon Greenville · Espace réservé au personnel</footer>
 
 <script>
+// =====================================
+// CONNEXION SUPABASE
+// =====================================
 
-  // Remplace cette valeur par ta clé publishable Supabase.
+const SUPABASE_URL = "https://womsfqbmmznyfmhobopj.supabase.co";
+const SUPABASE_KEY = "COLLE_TA_CLE_PUBLISHABLE_ICI";
 
-  const SUPABASE_URL = “https://womsfqbmmznyfmhobopj.supabase.co/rest/v1/";
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const SUPABASE_KEY = "sb_publishable_rva4SB6WOig7zsvXfNoSbQ_-4zRTwb3";
+const $ = id => document.getElementById(id);
 
-  const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentProfile = null;
 
-  const $ = id => document.getElementById(id);
+function showMessage(text) {
+  $("message").textContent = text;
+}
 
-  function showMessage(text) {
+function showPanel(panel) {
+  ["auth-card", "employee-card", "admin-card", "orders-card"].forEach(id => {
+    $(id).classList.add("hidden");
+  });
+  $(panel).classList.remove("hidden");
+}
 
-    $("message").textContent = text;
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
-  }
+// =====================================
+// INSCRIPTION
+// =====================================
 
-  function showPanel(panel) {
+$("signup-form").addEventListener("submit", async event => {
+  event.preventDefault();
 
-    ["auth-card", "employee-card", "admin-card"].forEach(id => {
+  const button = event.submitter;
+  button.disabled = true;
 
-      $(id).classList.add("hidden");
-
-    });
-
-    $(panel).classList.remove("hidden");
-
-  }
-
-  function escapeHTML(value) {
-
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-
-      "&": "&amp;", "<": "&lt;", ">": "&gt;",
-
-      '"': "&quot;", "'": "&#39;"
-
-    })[char]);
-
-  }
-
-  $("signup-form").addEventListener("submit", async event => {
-
-    event.preventDefault();
-
-    const button = event.submitter;
-
-    button.disabled = true;
-
+  try {
     const fullName = $("name").value.trim();
-
     const email = $("signup-email").value.trim();
-
     const password = $("signup-password").value;
 
     const { data, error } = await client.auth.signUp({
-
       email,
-
       password,
-
-      options: { data: { full_name: fullName } }
-
+      options: {
+        data: { full_name: fullName }
+      }
     });
 
-    button.disabled = false;
-
     if (error) {
-
       showMessage("Erreur : " + error.message);
-
       return;
-
     }
 
     if (data.session) {
-
-      showMessage("Demande envoyée ! Ton accès attend la validation de l'administrateur.");
-
+      showMessage("Demande envoyée ! Ton accès attend la validation.");
       await loadDashboard();
-
     } else {
-
-      showMessage("Inscription enregistrée. Vérifie tes e-mails pour confirmer ton adresse si Supabase le demande. Ta demande sera ensuite examinée.");
-
+      showMessage("Inscription enregistrée. Vérifie tes e-mails si une confirmation est demandée.");
     }
+  } catch (error) {
+    showMessage("Erreur : " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
 
-  });
+// =====================================
+// CONNEXION
+// =====================================
 
-  $("login-form").addEventListener("submit", async event => {
+$("login-form").addEventListener("submit", async event => {
+  event.preventDefault();
 
-    event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
 
-    const button = event.submitter;
-
-    button.disabled = true;
-
+  try {
     const { error } = await client.auth.signInWithPassword({
-
       email: $("login-email").value.trim(),
-
       password: $("login-password").value
-
     });
 
-    button.disabled = false;
-
     if (error) {
-
       showMessage("Connexion impossible : " + error.message);
-
       return;
-
     }
 
     await loadDashboard();
+  } catch (error) {
+    showMessage("Erreur : " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
 
-  });
+// =====================================
+// CHARGEMENT DU PROFIL
+// =====================================
 
-  async function loadDashboard() {
+async function loadDashboard() {
+  const { data: sessionData } = await client.auth.getSession();
+  const user = sessionData.session?.user;
 
-    const { data: sessionData } = await client.auth.getSession();
-
-    const user = sessionData.session?.user;
-
-    if (!user) {
-
-      showPanel("auth-card");
-
-      return;
-
-    }
-
-    const { data: profile, error } = await client
-
-      .from("profiles")
-
-      .select("email, role, status")
-
-      .eq("id", user.id)
-
-      .single();
-
-    if (error || !profile) {
-
-      showPanel("auth-card");
-
-      showMessage("Profil introuvable : " + (error?.message || "réessaie plus tard."));
-
-      return;
-
-    }
-
-    if (profile.role === "admin" && profile.status === "approved") {
-
-      showPanel("admin-card");
-
-      await loadRequests();
-
-      return;
-
-    }
-
-    showPanel("employee-card");
-
-    $("employee-email").textContent = profile.email;
-
-    const messages = {
-
-      pending: "⏳ Ta demande est en attente de validation par l'administrateur.",
-
-      approved: "✅ Ton compte est approuvé. Bienvenue dans l'équipe !",
-
-      rejected: "❌ Ta demande a été refusée. Contacte l'administrateur."
-
-    };
-
-    $("employee-status").textContent =
-
-      messages[profile.status] || "Statut de compte inconnu.";
-
+  if (!user) {
+    currentProfile = null;
+    showPanel("auth-card");
+    return;
   }
 
-  async function loadRequests() {
+  const { data: profile, error } = await client
+    .from("profiles")
+    .select("email, role, status")
+    .eq("id", user.id)
+    .single();
 
-    const list = $("requests-list");
+  if (error || !profile) {
+    showPanel("auth-card");
+    showMessage("Profil introuvable : " + (error?.message || "réessaie plus tard."));
+    return;
+  }
 
-    list.textContent = "Chargement...";
+  currentProfile = profile;
 
-    const { data, error } = await client
+  if (
+    profile.role === "admin" &&
+    profile.status === "approved"
+  ) {
+    showPanel("admin-card");
+    $("orders-description").textContent =
+      "Toutes les commandes clients. Tu peux également modifier leurs statuts.";
+    await loadRequests();
+    await loadOrders();
+    return;
+  }
 
-      .from("employee_requests")
+  showPanel("employee-card");
+  $("employee-email").textContent = profile.email;
 
-      .select("id, email, full_name, status, created_at")
+  const messages = {
+    pending: "⏳ Ta demande est en attente de validation par l'administrateur.",
+    approved: "✅ Ton compte est approuvé. Bienvenue dans l'équipe !",
+    rejected: "❌ Ta demande a été refusée. Contacte l'administrateur."
+  };
 
-      .eq("status", "pending")
+  $("employee-status").textContent =
+    messages[profile.status] || "Statut de compte inconnu.";
 
-      .order("created_at", { ascending: true });
+  if (profile.status === "approved" && profile.role === "employee") {
+    $("orders-description").textContent =
+      "Voici toutes les commandes passées sur Amazon Greenville.";
+    $("orders-card").classList.remove("hidden");
+    await loadOrders();
+  }
+}
 
-    if (error) {
+// =====================================
+// DEMANDES DES EMPLOYÉS
+// =====================================
 
-      list.textContent = "Impossible de charger les demandes : " + error.message;
+async function loadRequests() {
+  const list = $("requests-list");
+  list.textContent = "Chargement...";
 
-      return;
+  const { data, error } = await client
+    .from("employee_requests")
+    .select("id, email, full_name, status, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
 
-    }
+  if (error) {
+    list.textContent = "Impossible de charger les demandes : " + error.message;
+    return;
+  }
 
-    if (!data.length) {
+  if (!data || !data.length) {
+    list.textContent = "Aucune demande en attente.";
+    return;
+  }
 
-      list.textContent = "Aucune demande en attente.";
+  list.innerHTML = data.map(request => `
+    <div class="request">
+      <strong>${escapeHTML(request.full_name || "Nom non renseigné")}</strong>
+      <p>${escapeHTML(request.email)}</p>
+      <small class="muted">Reçue le ${new Date(request.created_at).toLocaleString("fr-FR")}</small>
+      <br>
+      <button data-id="${escapeHTML(request.id)}" data-decision="approved">
+        Accepter
+      </button>
+      <button class="danger" data-id="${escapeHTML(request.id)}" data-decision="rejected">
+        Refuser
+      </button>
+    </div>
+  `).join("");
 
-      return;
+  list.querySelectorAll("button[data-id]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const decision = button.dataset.decision;
+      const requestId = button.dataset.id;
 
-    }
+      if (!confirm(decision === "approved"
+        ? "Accepter cette demande ?"
+        : "Refuser cette demande ?")) return;
 
-    list.innerHTML = data.map(request => `
+      button.disabled = true;
 
-      <div class="request">
-
-        <strong>${escapeHTML(request.full_name || "Nom non renseigné")}</strong>
-
-        <p>${escapeHTML(request.email)}</p>
-
-        <small class="muted">Reçue le ${new Date(request.created_at).toLocaleString("fr-FR")}</small>
-
-        <br>
-
-        <button data-id="${escapeHTML(request.id)}" data-decision="approved">
-
-          Accepter
-
-        </button>
-
-        <button class="danger" data-id="${escapeHTML(request.id)}" data-decision="rejected">
-
-          Refuser
-
-        </button>
-
-      </div>
-
-    `).join("");
-
-    list.querySelectorAll("button[data-id]").forEach(button => {
-
-      button.addEventListener("click", async () => {
-
-        const decision = button.dataset.decision;
-
-        const requestId = button.dataset.id;
-
-        if (!confirm(decision === "approved"
-
-          ? "Accepter cette demande ?"
-
-          : "Refuser cette demande ?")) return;
-
-        button.disabled = true;
-
-        const { error } = await client.rpc("review_employee_request", {
-
-          request_id: requestId,
-
-          decision: decision
-
-        });
-
-        if (error) {
-
-          alert("Erreur : " + error.message);
-
-          button.disabled = false;
-
-          return;
-
-        }
-
-        alert(decision === "approved" ? "Employé accepté !" : "Demande refusée.");
-
-        await loadRequests();
-
+      const { error } = await client.rpc("review_employee_request", {
+        request_id: requestId,
+        decision: decision
       });
 
-    });
+      if (error) {
+        alert("Erreur : " + error.message);
+        button.disabled = false;
+        return;
+      }
 
+      alert(decision === "approved" ? "Employé accepté !" : "Demande refusée.");
+      await loadRequests();
+    });
+  });
+}
+
+// =====================================
+// AFFICHAGE DES COMMANDES
+// =====================================
+
+async function loadOrders() {
+  const list = $("orders-list");
+  list.textContent = "Chargement des commandes...";
+
+  if (
+    !currentProfile ||
+    currentProfile.status !== "approved" ||
+    !["employee", "admin"].includes(currentProfile.role)
+  ) {
+    list.textContent = "Accès non autorisé.";
+    return;
   }
 
-  $("refresh").addEventListener("click", loadRequests);
+  const { data, error } = await client
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
 
-  document.querySelectorAll(".logout").forEach(button => {
+  if (error) {
+    list.textContent = "Impossible de charger les commandes : " + error.message;
+    return;
+  }
 
-    button.addEventListener("click", async () => {
+  if (!data || data.length === 0) {
+    list.textContent = "Aucune commande pour le moment.";
+    return;
+  }
 
-      await client.auth.signOut();
+  list.innerHTML = "";
 
-      showPanel("auth-card");
+  data.forEach(order => {
+    const articleList = Array.isArray(order.items)
+      ? order.items.map(item =>
+          `${item.name || "Article"} × ${item.quantity || 1} — $${Number(item.price || 0).toFixed(2)}`
+        ).join("\n")
+      : "Détails indisponibles.";
 
-      showMessage("Tu es déconnecté.");
+    const card = document.createElement("article");
+    card.className = "order";
 
-    });
+    const title = document.createElement("h3");
+    title.textContent = "Commande " + order.id.slice(0, 8);
 
+    const date = document.createElement("p");
+    date.textContent = "Date : " +
+      new Date(order.created_at).toLocaleString("fr-FR");
+
+    const customer = document.createElement("p");
+    customer.textContent = "Pseudo Roblox : " + order.customer_name;
+
+    const email = document.createElement("p");
+    email.textContent = "E-mail : " + order.customer_email;
+
+    const address = document.createElement("p");
+    address.textContent = "Adresse : " + order.delivery_address;
+
+    const total = document.createElement("p");
+    total.textContent = "Total : $" + Number(order.total).toFixed(2);
+
+    const itemsTitle = document.createElement("strong");
+    itemsTitle.textContent = "Articles commandés :";
+
+    const items = document.createElement("div");
+    items.className = "order-items";
+    items.textContent = articleList;
+
+    const notes = document.createElement("p");
+    notes.textContent = "Informations supplémentaires : " +
+      (order.notes || "Aucune");
+
+    const status = document.createElement("p");
+    status.textContent = "Statut : " + order.status;
+
+    card.append(
+      title, date, customer, email, address,
+      total, itemsTitle, items, notes, status
+    );
+
+    if (currentProfile.role === "admin") {
+      const select = document.createElement("select");
+
+      const statuses = [
+        ["pending", "En attente"],
+        ["accepted", "Acceptée"],
+        ["preparing", "En préparation"],
+        ["shipped", "Expédiée"],
+        ["delivered", "Livrée"],
+        ["rejected", "Refusée"]
+      ];
+
+      statuses.forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        select.appendChild(option);
+      });
+
+      select.value = order.status;
+
+      const save = document.createElement("button");
+      save.textContent = "Modifier le statut";
+
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+
+        const { error } = await client
+          .from("orders")
+          .update({ status: select.value })
+          .eq("id", order.id);
+
+        if (error) {
+          alert("Erreur : " + error.message);
+        } else {
+          alert("Statut de la commande mis à jour !");
+          await loadOrders();
+        }
+
+        save.disabled = false;
+      });
+
+      card.append(select, save);
+    }
+
+    list.appendChild(card);
   });
+}
 
-  client.auth.onAuthStateChange(() => {
+// =====================================
+// BOUTONS ET DÉCONNEXION
+// =====================================
 
-    setTimeout(loadDashboard, 0);
+$("refresh-requests").addEventListener("click", loadRequests);
+$("refresh-orders").addEventListener("click", loadOrders);
 
+document.querySelectorAll(".logout").forEach(button => {
+  button.addEventListener("click", async () => {
+    await client.auth.signOut();
+    currentProfile = null;
+    showPanel("auth-card");
+    showMessage("Tu es déconnecté.");
   });
+});
 
-  loadDashboard();
+client.auth.onAuthStateChange(() => {
+  setTimeout(loadDashboard, 0);
+});
 
+loadDashboard();
 </script>
-
 </body>
-
 </html>
