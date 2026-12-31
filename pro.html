@@ -457,6 +457,7 @@ async function loadRequests() {
 // AFFICHAGE DES COMMANDES
 // =====================================
 
+
 async function loadOrders() {
   const list = $("orders-list");
   list.textContent = "Chargement des commandes...";
@@ -476,8 +477,7 @@ async function loadOrders() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    list.textContent =
-      "Impossible de charger les commandes : " + error.message;
+    list.textContent = "Impossible de charger les commandes : " + error.message;
     return;
   }
 
@@ -488,105 +488,120 @@ async function loadOrders() {
 
   list.innerHTML = "";
 
+  const statuses = [
+    ["pending", "En attente"],
+    ["accepted", "Acceptée"],
+    ["preparing", "En préparation"],
+    ["shipped", "Expédiée"],
+    ["delivered", "Livrée"],
+    ["rejected", "Refusée"]
+  ];
+
   data.forEach(order => {
-    const articleList = Array.isArray(order.items)
+    const card = document.createElement("article");
+    card.className = "order";
+
+    const addText = (tag, value) => {
+      const element = document.createElement(tag);
+      element.textContent = value ?? "";
+      card.appendChild(element);
+      return element;
+    };
+
+    addText("h3", "Commande " + String(order.id).slice(0, 8));
+    addText("p", "Date : " + new Date(order.created_at).toLocaleString("fr-FR"));
+    addText("p", "Pseudo Roblox : " + (order.customer_name || "Non renseigné"));
+    addText("p", "E-mail : " + (order.customer_email || "Non renseigné"));
+    addText("p", "Adresse : " + (order.delivery_address || "Non renseignée"));
+    addText("p", "Total : $" + Number(order.total || 0).toFixed(2));
+
+    addText("strong", "Articles commandés :");
+
+    const items = document.createElement("div");
+    items.className = "order-items";
+    items.textContent = Array.isArray(order.items)
       ? order.items.map(item =>
           `${item.name || "Article"} × ${item.quantity || 1} — $${Number(item.price || 0).toFixed(2)}`
         ).join("\n")
       : "Détails indisponibles.";
 
-    const card = document.createElement("article");
-    card.className = "order";
+    card.appendChild(items);
 
-    const title = document.createElement("h3");
-    title.textContent = "Commande " + order.id.slice(0, 8);
+    addText("p", "Informations supplémentaires : " + (order.notes || "Aucune"));
 
-    const date = document.createElement("p");
-    date.textContent = "Date : " +
-      new Date(order.created_at).toLocaleString("fr-FR");
+    const currentStatus = statuses.find(s => s[0] === order.status);
+    addText("p", "Statut : " + (currentStatus?.[1] || order.status || "Inconnu"));
 
-    const customer = document.createElement("p");
-    customer.textContent = "Pseudo Roblox : " + order.customer_name;
+    // ADMINISTRATEURS ET EMPLOYÉS : MODIFICATION DU STATUT
 
-    const email = document.createElement("p");
-    email.textContent = "E-mail : " + order.customer_email;
+    const select = document.createElement("select");
 
-    const address = document.createElement("p");
-    address.textContent = "Adresse : " + order.delivery_address;
+    statuses.forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.appendChild(option);
+    });
 
-    const total = document.createElement("p");
-    total.textContent = "Total : $" + Number(order.total).toFixed(2);
+    select.value = order.status;
 
-    const itemsTitle = document.createElement("strong");
-    itemsTitle.textContent = "Articles commandés :";
+    const save = document.createElement("button");
+    save.textContent = "Modifier le statut";
 
-    const items = document.createElement("div");
-    items.className = "order-items";
-    items.textContent = articleList;
+    save.addEventListener("click", async () => {
+      save.disabled = true;
 
-    const notes = document.createElement("p");
-    notes.textContent = "Informations supplémentaires : " +
-      (order.notes || "Aucune");
+      const { error } = await client
+        .from("orders")
+        .update({ status: select.value })
+        .eq("id", order.id);
 
-    const status = document.createElement("p");
-    status.textContent = "Statut : " + order.status;
+      if (error) {
+        alert("Erreur de modification : " + error.message);
+        save.disabled = false;
+        return;
+      }
 
-    card.append(
-      title, date, customer, email, address,
-      total, itemsTitle, items, notes, status
-    );
+      alert("Statut mis à jour !");
+      await loadOrders();
+    });
 
-    if (
-  currentProfile.role === "admin" ||
-  currentProfile.role === "employee"
-) {
-     const select = document.createElement("select");
+    card.append(select, save);
 
-      const statuses = [
-        ["pending", "En attente"],
-        ["accepted", "Acceptée"],
-        ["preparing", "En préparation"],
-        ["shipped", "Expédiée"],
-        ["delivered", "Livrée"],
-        ["rejected", "Refusée"]
-      ];
+    // ADMINISTRATEUR UNIQUEMENT : SUPPRESSION
 
-      statuses.forEach(([value, label]) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = label;
-        select.appendChild(option);
-      });
+    if (currentProfile.role === "admin") {
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "🗑️ Supprimer la commande";
+      deleteButton.className = "danger";
 
-      select.value = order.status;
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Supprimer définitivement cette commande ?")) return;
 
-      const save = document.createElement("button");
-      save.textContent = "Modifier le statut";
-
-      save.addEventListener("click", async () => {
-        save.disabled = true;
+        deleteButton.disabled = true;
 
         const { error } = await client
           .from("orders")
-          .update({ status: select.value })
+          .delete()
           .eq("id", order.id);
 
         if (error) {
-          alert("Erreur : " + error.message);
-        } else {
-          alert("Statut de la commande mis à jour !");
-          await loadOrders();
+          alert("Erreur de suppression : " + error.message);
+          deleteButton.disabled = false;
+          return;
         }
 
-        save.disabled = false;
+        alert("Commande supprimée !");
+        await loadOrders();
       });
 
-      card.append(select, save);
+      card.appendChild(deleteButton);
     }
 
     list.appendChild(card);
   });
 }
+
 
 // =====================================
 // ACTUALISATION ET DÉCONNEXION
