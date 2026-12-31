@@ -1,4 +1,20 @@
 
+// =====================================
+// AMAZON GREENVILLE - CONNEXION SUPABASE
+// =====================================
+
+const SUPABASE_URL = "https://womsfqbmmznyfmhobopj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_rva4SB6WOig7zsvXfNoSbQ_-4zRTwb3";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// =====================================
+// PRODUITS ET COLIS
+// =====================================
+
 const packages = [
   { id: "small", name: "Petit colis", price: 25, description: "Format compact" },
   { id: "medium", name: "Colis moyen", price: 50, description: "Format classique" },
@@ -27,8 +43,14 @@ const productsContainer = document.getElementById("products");
 const cartItems = document.getElementById("cart-items");
 const cartCount = document.getElementById("cart-count");
 const cartTotal = document.getElementById("cart-total");
+const orderForm = document.getElementById("order-form");
+const submitButton = document.getElementById("submit-order");
+const orderMessage = document.getElementById("order-message");
 
-// Ajouter la sélection de colis au-dessus de la boutique
+// =====================================
+// AFFICHAGE DES COLIS
+// =====================================
+
 productsContainer.insertAdjacentHTML("beforebegin", `
   <h3>1. Choisissez la taille de votre colis</h3>
   <div class="products" id="package-options"></div>
@@ -45,7 +67,7 @@ function displayPackages() {
           <h3>${pkg.name}</h3>
           <p>${pkg.description}</p>
           <div class="price">$${pkg.price.toFixed(2)}</div>
-          <button class="button" onclick="selectPackage('${pkg.id}')">
+          <button class="button" type="button" onclick="selectPackage('${pkg.id}')">
             ${selectedPackage === pkg.id ? "✓ Sélectionné" : "Choisir ce colis"}
           </button>
         </div>
@@ -59,6 +81,10 @@ function selectPackage(id) {
   updateCart();
 }
 
+// =====================================
+// AFFICHAGE DES PRODUITS
+// =====================================
+
 function displayProducts() {
   productsContainer.innerHTML = products.map(product => `
     <article class="product-card">
@@ -68,7 +94,7 @@ function displayProducts() {
         <h3>${product.name}</h3>
         <p>${product.description}</p>
         <div class="price">$${product.price.toFixed(2)}</div>
-        <button class="button" onclick="addToCart(${product.id})">
+        <button class="button" type="button" onclick="addToCart(${product.id})">
           Ajouter au colis +
         </button>
       </div>
@@ -102,19 +128,25 @@ function changeQuantity(id, amount) {
   updateCart();
 }
 
+// =====================================
+// CALCUL ET AFFICHAGE DU PANIER
+// =====================================
+
 function updateCart() {
   const totalItems = cart.reduce((sum, p) => sum + p.quantity, 0);
-  const package = packages.find(p => p.id === selectedPackage);
+  const selected = packages.find(p => p.id === selectedPackage);
+
   const productsTotal = cart.reduce(
     (sum, p) => sum + p.price * p.quantity, 0
   );
-  const total = productsTotal + (package ? package.price : 0);
+
+  const total = productsTotal + (selected ? selected.price : 0);
 
   cartCount.textContent = totalItems;
   cartTotal.textContent = `$${total.toFixed(2)}`;
 
-  let html = package
-    ? `<p>📦 ${package.name} — $${package.price.toFixed(2)}</p>`
+  let html = selected
+    ? `<p>📦 ${selected.name} — $${selected.price.toFixed(2)}</p>`
     : "<p>⚠️ Choisissez une taille de colis.</p>";
 
   if (cart.length === 0) {
@@ -134,8 +166,14 @@ function updateCart() {
   cartItems.innerHTML = html;
 }
 
-document.getElementById("order-form").addEventListener("submit", function(e) {
+// =====================================
+// ENREGISTREMENT D'UNE COMMANDE
+// =====================================
+
+orderForm.addEventListener("submit", async function(e) {
   e.preventDefault();
+
+  orderMessage.textContent = "";
 
   if (!selectedPackage) {
     alert("Veuillez choisir une taille de colis.");
@@ -148,46 +186,88 @@ document.getElementById("order-form").addEventListener("submit", function(e) {
   }
 
   const username = document.getElementById("roblox").value.trim();
+  const email = document.getElementById("email").value.trim();
   const address = document.getElementById("address").value.trim();
   const notes = document.getElementById("notes").value.trim();
 
-  const package = packages.find(p => p.id === selectedPackage);
-  const total = package.price + cart.reduce(
+  if (!username || !email || !address) {
+    alert("Veuillez remplir tous les champs obligatoires.");
+    return;
+  }
+
+  const selected = packages.find(p => p.id === selectedPackage);
+
+  const productsTotal = cart.reduce(
     (sum, p) => sum + p.price * p.quantity, 0
   );
 
-  const details = cart.map(p =>
-    `${p.name} x${p.quantity} : $${(p.price * p.quantity).toFixed(2)}`
-  ).join("\n");
+  const total = selected.price + productsTotal;
 
-  const orderNumber = "AG-" + Math.floor(10000 + Math.random() * 90000);
+  const items = [
+    {
+      type: "package",
+      id: selected.id,
+      name: selected.name,
+      price: selected.price,
+      quantity: 1
+    },
+    ...cart.map(p => ({
+      type: "product",
+      id: p.id,
+      name: p.name,
+      price: p.price,
+      quantity: p.quantity
+    }))
+  ];
 
-  alert(`
-AMAZON GREENVILLE
-COMMANDE RP ${orderNumber}
+  submitButton.disabled = true;
+  submitButton.textContent = "Enregistrement en cours...";
 
-Pseudo Roblox : ${username}
-Adresse : ${address}
+  try {
+    const { error } = await client
+      .from("orders")
+      .insert([{
+        customer_name: username,
+        customer_email: email,
+        delivery_address: address,
+        notes: notes,
+        items: items,
+        total: total,
+        status: "pending"
+      }]);
 
-Colis : ${package.name}
-Prix du colis : $${package.price}
+    if (error) {
+      console.error("Erreur Supabase :", error);
+      orderMessage.textContent =
+        "Erreur : la commande n'a pas pu être enregistrée. Réessayez.";
+      return;
+    }
 
-ARTICLES :
-${details}
+    alert("Votre commande a bien été enregistrée chez Amazon Greenville !");
 
-TOTAL FICTIF : $${total.toFixed(2)}
+    cart = [];
+    selectedPackage = null;
+    orderForm.reset();
 
-Informations : ${notes || "Aucune"}
+    displayPackages();
+    updateCart();
 
-Commande exclusivement fictive.
-  `);
+    orderMessage.textContent = "Commande enregistrée avec succès !";
 
-  cart = [];
-  selectedPackage = null;
-  this.reset();
-  displayPackages();
-  updateCart();
+  } catch (error) {
+    console.error(error);
+    orderMessage.textContent =
+      "Une erreur est survenue. Veuillez réessayer.";
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Envoyer ma commande RP";
+  }
 });
+
+// =====================================
+// DÉMARRAGE DE LA BOUTIQUE
+// =====================================
 
 displayPackages();
 displayProducts();
